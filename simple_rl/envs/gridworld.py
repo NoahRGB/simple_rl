@@ -13,77 +13,77 @@ import matplotlib.pyplot as plt
 
 FOUR_ROOMS = """
 #########
-#S..#...#
-#...#...#
-#.......#
+#Sww#eee#
+#www#eee#
+#www.eee#
 ##.###.##
-#...#...#
-#.......#
+#rrr#yyy#
+#rrr.yyy#
 #########
 """
 
 FOUR_ROOMS_LARGE = """
 #################
-#S......#.......#
-#.......#.......#
-#...............#
-#.......#.......#
-#.......#.......#
-#.......#.......#
-#.......#.......#
+#Swwwwww#eeeeeee#
+#wwwwwww#eeeeeee#
+#wwwwwww.eeeeeee#
+#wwwwwww#eeeeeee#
+#wwwwwww#eeeeeee#
+#wwwwwww#eeeeeee#
+#wwwwwww#eeeeeee#
 #####.#####.#####
-#.......#.......#
-#.......#.......#
-#.......#.......#
-#...............#
-#.......#.......#
-#.......#.......#
-#.......#.......#
+#rrrrrrr#yyyyyyy#
+#rrrrrrr#yyyyyyy#
+#rrrrrrr#yyyyyyy#
+#rrrrrrr.yyyyyyy#
+#rrrrrrr#yyyyyyy#
+#rrrrrrr#yyyyyyy#
+#rrrrrrr#yyyyyyy#
 #################
 """
 
-# 41x41, 4x4 rooms of 9x9 connected like a maze (with a few loops)
+# 41x41, 4x4 rooms of 9x9 connected like a maze
 SIXTEEN_ROOMS = """
 #########################################
-#S........#.........#.........#.........#
-#...................#.........#.........#
-#.........#.........#.........#.........#
-#.........#.........#.........#.........#
-#.........#.............................#
-#.........#.........#.........#.........#
-#.........#.........#.........#.........#
-#.........#.........#.........#.........#
-#.........#.........#.........#.........#
+#Swwwwwwww#eeeeeeeee#rrrrrrrrr#ttttttttt#
+#wwwwwwwww.eeeeeeeee#rrrrrrrrr#ttttttttt#
+#wwwwwwwww#eeeeeeeee#rrrrrrrrr#ttttttttt#
+#wwwwwwwww#eeeeeeeee#rrrrrrrrr#ttttttttt#
+#wwwwwwwww#eeeeeeeee.rrrrrrrrr.ttttttttt#
+#wwwwwwwww#eeeeeeeee#rrrrrrrrr#ttttttttt#
+#wwwwwwwww#eeeeeeeee#rrrrrrrrr#ttttttttt#
+#wwwwwwwww#eeeeeeeee#rrrrrrrrr#ttttttttt#
+#wwwwwwwww#eeeeeeeee#rrrrrrrrr#ttttttttt#
 ###########################.###.#########
-#.........#.........#...................#
-#.........#.........#.........#.........#
-#.........#.........#.........#.........#
-#.........#.........#.........#.........#
-#.........#.........#.........#.........#
-#.........#.........#.........#.........#
-#...................#.........#.........#
-#.........#...................#.........#
-#.........#.........#.........#.........#
+#yyyyyyyyy#uuuuuuuuu#ooooooooo.ppppppppp#
+#yyyyyyyyy#uuuuuuuuu#ooooooooo#ppppppppp#
+#yyyyyyyyy#uuuuuuuuu#ooooooooo#ppppppppp#
+#yyyyyyyyy#uuuuuuuuu#ooooooooo#ppppppppp#
+#yyyyyyyyy#uuuuuuuuu#ooooooooo#ppppppppp#
+#yyyyyyyyy#uuuuuuuuu#ooooooooo#ppppppppp#
+#yyyyyyyyy.uuuuuuuuu#ooooooooo#ppppppppp#
+#yyyyyyyyy#uuuuuuuuu.ooooooooo#ppppppppp#
+#yyyyyyyyy#uuuuuuuuu#ooooooooo#ppppppppp#
 ######.####.##########################.##
-#.........#.........#.........#.........#
-#.........#.........#...................#
-#.........#.........#.........#.........#
-#.........#.........#.........#.........#
-#.........#.........#.........#.........#
-#.........#.........#.........#.........#
-#...................#.........#.........#
-#.........#.........#.........#.........#
-#.........#.........#.........#.........#
+#aaaaaaaaa#sssssssss#ddddddddd#kkkkkkkkk#
+#aaaaaaaaa#sssssssss#ddddddddd.kkkkkkkkk#
+#aaaaaaaaa#sssssssss#ddddddddd#kkkkkkkkk#
+#aaaaaaaaa#sssssssss#ddddddddd#kkkkkkkkk#
+#aaaaaaaaa#sssssssss#ddddddddd#kkkkkkkkk#
+#aaaaaaaaa#sssssssss#ddddddddd#kkkkkkkkk#
+#aaaaaaaaa.sssssssss#ddddddddd#kkkkkkkkk#
+#aaaaaaaaa#sssssssss#ddddddddd#kkkkkkkkk#
+#aaaaaaaaa#sssssssss#ddddddddd#kkkkkkkkk#
 ###.#########.#######################.###
-#...................#.........#.........#
-#.........#.........#.........#.........#
-#.........#.........#...................#
-#.........#.........#.........#.........#
-#.........#.........#.........#.........#
-#.........#.........#.........#.........#
-#.........#.........#.........#.........#
-#.........#...................#.........#
-#.........#.........#.........#.........#
+#lllllllll.zzzzzzzzz#xxxxxxxxx#nnnnnnnnn#
+#lllllllll#zzzzzzzzz#xxxxxxxxx#nnnnnnnnn#
+#lllllllll#zzzzzzzzz#xxxxxxxxx.nnnnnnnnn#
+#lllllllll#zzzzzzzzz#xxxxxxxxx#nnnnnnnnn#
+#lllllllll#zzzzzzzzz#xxxxxxxxx#nnnnnnnnn#
+#lllllllll#zzzzzzzzz#xxxxxxxxx#nnnnnnnnn#
+#lllllllll#zzzzzzzzz#xxxxxxxxx#nnnnnnnnn#
+#lllllllll#zzzzzzzzz.xxxxxxxxx#nnnnnnnnn#
+#lllllllll#zzzzzzzzz#xxxxxxxxx#nnnnnnnnn#
 #########################################
 """
 
@@ -100,6 +100,35 @@ MOVES = np.array([[-1, 0], [0, 1], [1, 0], [0, -1]])
 WALL = np.array([40, 40, 40], dtype=np.uint8)
 FLOOR = np.array([220, 220, 220], dtype=np.uint8)
 PLAYER = np.array([200, 30, 30], dtype=np.uint8)
+
+ROOM_COLOURS = {k: np.array(v, dtype=np.uint8) for k, v in {
+    "q": (240, 130, 130),
+    "w": (100, 140, 235),
+    "e": (110, 200, 110),
+    "r": (235, 215, 90),
+    "t": (240, 165, 70),
+    "y": (165, 115, 225),
+    "u": (90, 210, 220),
+    "i": (245, 160, 210),
+    "o": (160, 110, 70),
+    "p": (150, 160, 60),
+    "a": (50, 150, 140),
+    "s": (50, 70, 150),
+    "d": (185, 235, 90),
+    "f": (210, 70, 190),
+    "g": (120, 40, 70),
+    "h": (160, 210, 250),
+    "j": (250, 205, 165),
+    "k": (205, 185, 245),
+    "l": (170, 240, 205),
+    "z": (210, 170, 40),
+    "x": (40, 110, 60),
+    "c": (250, 120, 90),
+    "v": (110, 50, 170),
+    "b": (225, 210, 170),
+    "n": (110, 130, 150),
+    "m": (140, 80, 120),
+}.items()}
 
 
 class GridWorld(gym.Env):
@@ -124,8 +153,17 @@ class GridWorld(gym.Env):
         layout = LAYOUTS.get(layout, layout) # a layout name or a raw layout string
         lines = layout.strip("\n").split("\n")
         grid = np.array([list(line) for line in lines])
+        unknown = set(grid.flat) - set("#.S") - set(ROOM_COLOURS)
+        assert not unknown, f"unknown layout chars {sorted(unknown)}, use '#', '.', 'S' or a-z"
         self.walls = grid == "#"
         self.height, self.width = self.walls.shape
+
+        # per-cell colour, (H, W, 3)
+        self.cell_colours = np.empty((self.height, self.width, 3), dtype=np.uint8)
+        self.cell_colours[:] = FLOOR
+        self.cell_colours[self.walls] = WALL
+        for ch, colour in ROOM_COLOURS.items():
+            self.cell_colours[grid == ch] = colour
         self.cell_px = self.img_size // max(self.height, self.width)
         assert self.cell_px >= 1, f"{self.height}x{self.width} layout is too big for img_size {self.img_size}"
 
@@ -222,11 +260,12 @@ class GridWorld(gym.Env):
     def _local_obs(self, pos):
         # view_size x view_size cells centred on the player, cells outside the grid drawn as wall
         r = self.view_size // 2
-        padded = np.pad(self.walls, r, constant_values=True)
+        padded = np.empty((self.height + 2 * r, self.width + 2 * r, 3), dtype=np.uint8)
+        padded[:] = WALL
+        padded[r : r + self.height, r : r + self.width] = self.cell_colours
         row, col = pos
-        local_walls = padded[row : row + self.view_size, col : col + self.view_size]
 
-        small_img = np.where(local_walls[..., None], WALL, FLOOR)
+        small_img = padded[row : row + self.view_size, col : col + self.view_size].copy()
         small_img[r, r] = PLAYER
         img = small_img.repeat(self.view_cell_px, axis=0).repeat(self.view_cell_px, axis=1)
 
@@ -244,9 +283,8 @@ class GridWorld(gym.Env):
 
     def _render_obs(self, pos):
 
-        # make small image of wall/floor then repeat to self.cell_px size
-        small_img = np.where(self.walls[..., None], WALL, FLOOR)
-        img = small_img.repeat(self.cell_px, axis=0).repeat(self.cell_px, axis=1) # (H*C, W*C, 3)
+        # make small image of cell colours then repeat to self.cell_px size
+        img = self.cell_colours.repeat(self.cell_px, axis=0).repeat(self.cell_px, axis=1) # (H*C, W*C, 3)
 
         # set the player position
         row, col = pos
@@ -293,7 +331,7 @@ if __name__ == "__main__":
     assert obs.shape == (64, 64, 3)
     assert (obs[3 * c, 3 * c] == PLAYER).all() # player in the centre cell
     assert (obs[2 * c, 3 * c] == WALL).all() # wall above start
-    assert (obs[3 * c, 4 * c] == FLOOR).all() # floor right of start
+    assert (obs[3 * c, 4 * c] == ROOM_COLOURS["w"]).all() # room floor right of start
     assert (obs[0, 0] == WALL).all() # outside the grid drawn as wall
     check_env(GridWorld(obs_mode="local_rgb"))
 
