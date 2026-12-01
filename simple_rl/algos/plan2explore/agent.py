@@ -72,12 +72,14 @@ class Plan2ExporeAgent:
             action_dist = self.actor(torch.cat([self.latent, self.hidden_state], dim=-1))
 
             if self.is_discrete:
-                epsilon = self.cfg.epsilon_start - min(1.0, self.gradient_steps / self.cfg.epsilon_decay_grad_steps) * (self.cfg.epsilon_start - self.cfg.epsilon_end)
-                if np.random.rand() < epsilon:
-                    rand_actions = np.stack([self.action_space.sample() for _ in range(num_envs)]) 
-                    action = torch.as_tensor(rand_actions).to(self.device)
-                else:
-                    action = torch.argmax(action_dist.logits, dim=-1)
+                # epsilon = self.cfg.epsilon_start - min(1.0, self.gradient_steps / self.cfg.epsilon_decay_grad_steps) * (self.cfg.epsilon_start - self.cfg.epsilon_end)
+                # if np.random.rand() < epsilon:
+                #     rand_actions = np.stack([self.action_space.sample() for _ in range(num_envs)]) 
+                #     action = torch.as_tensor(rand_actions).to(self.device)
+                # else:
+                #     action = torch.argmax(action_dist.logits, dim=-1)
+                action = action_dist.sample()
+                action = action.argmax(-1)
             else:
                 # action = self._get_tanh_dist_mode(action_dist)
                 action = action_dist.rsample()
@@ -98,7 +100,8 @@ class Plan2ExporeAgent:
 
     def update(self, buffer):
         metric_names = ["world_model_loss", "reconstruction_loss", "reconstruction_mse", "kl", "kl_loss", "reward_loss",
-                        "prior_std", "posterior_std", "actor_loss", "value_model_loss", "discount_loss"]
+                        "prior_std", "posterior_std", "actor_loss", "value_model_loss", "discount_loss",
+                        "ensemble_loss", "disagreement"]
         metrics = {name: [] for name in metric_names}
 
         for update_step in range(self.cfg.gradient_updates):
@@ -248,6 +251,8 @@ class Plan2ExporeAgent:
                 metrics["actor_loss"].append(actor_loss.item())
                 metrics["value_model_loss"].append(value_model_loss.item())
                 metrics["discount_loss"].append(discount_loss.item())
+                metrics["ensemble_loss"].append(ensemble_loss.item())
+                metrics["disagreement"].append(disagreement.mean().item())
 
         # average each metric over the gradient updates
         return {name: float(np.mean(values)) for name, values in metrics.items()}

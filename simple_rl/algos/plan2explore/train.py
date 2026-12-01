@@ -28,6 +28,7 @@ def train(cfg, run):
         run.dir, every=cfg.save_every,
         world_model=agent.world_model, actor=agent.actor, value_model=agent.value_model,
         world_model_optim=agent.world_model_optim, actor_optim=agent.actor_optim, value_model_optim=agent.value_model_optim,
+        ensemble=agent.ensemble, ensemble_optim=agent.ensemble_optim,
     )
 
     if cfg.load_dir is not None:
@@ -58,7 +59,7 @@ def train(cfg, run):
 
 
         # metrics are added every update and averaged over the log_every interval when written
-        log.add(metrics, prefix="dreamer_v1")
+        log.add(metrics, prefix="plan2explore")
 
         if driver.total_steps - last_log >= cfg.algo.log_every:
             log.add(timer.stats(), prefix="timer")
