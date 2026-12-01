@@ -5,6 +5,32 @@
 import torch
 
 
+class Ensemble(torch.nn.Module):
+    def __init__(self, num_predictors, rnn_size, action_dim, hidden_size, latent_dim, output_dim):
+        super(Ensemble, self).__init__()
+        self.num_predictors = num_predictors
+        self.rnn_size = rnn_size
+        self.action_dim = action_dim
+        self.hidden_size = hidden_size
+        self.latent_dim = latent_dim
+        self.output_dim = output_dim 
+
+        self.predictors = torch.nn.ModuleList(
+            [self._make_predictor() for predictor in range(self.num_predictors)]
+        )
+
+    def _make_predictor(self):
+        return torch.nn.Sequential(
+            torch.nn.Linear(self.latent_dim+self.rnn_size+self.action_dim, self.hidden_size),
+            torch.nn.ELU(),
+            torch.nn.Linear(self.hidden_size, self.hidden_size),
+            torch.nn.ELU(),
+            torch.nn.Linear(self.hidden_size, self.output_dim)
+        )
+
+    def forward(self, inp):
+        return torch.stack([predictor(inp) for predictor in self.predictors])
+        
 
 class WorldModel(torch.nn.Module):
     def __init__(self, state_dim: tuple, action_dim: int, latent_dim: int, hidden_dim: int, hidden_size: int):
@@ -28,11 +54,11 @@ class WorldModel(torch.nn.Module):
 
         # compute flattened encoder output size from the input shape
         with torch.no_grad():
-            embed_dim = self.encoder(torch.zeros(1, *state_dim)).shape[-1]
+            self.embed_dim = self.encoder(torch.zeros(1, *state_dim)).shape[-1]
 
 
         self.posterior_net = torch.nn.Sequential(
-            torch.nn.Linear(embed_dim+self.hidden_dim, hidden_size),
+            torch.nn.Linear(self.embed_dim+self.hidden_dim, hidden_size),
             torch.nn.ELU(),
         )
         self.posterior_mu_head = torch.nn.Linear(hidden_size, self.latent_dim)

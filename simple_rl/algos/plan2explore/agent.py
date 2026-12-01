@@ -8,7 +8,7 @@ import torch
 import numpy as np
 
 from simple_rl.core.utils import is_discrete, get_action_size
-from simple_rl.algos.plan2explore.networks import WorldModel, Actor, ValueModel
+from simple_rl.algos.plan2explore.networks import WorldModel, Actor, ValueModel, Ensemble
 
 class Plan2ExporeAgent:
 
@@ -23,6 +23,9 @@ class Plan2ExporeAgent:
         self.world_model = WorldModel(obs_space.shape, self.action_size, cfg.latent_dim, cfg.rnn_size, cfg.hidden_layer_size).to(device)
         self.actor = Actor(cfg.latent_dim, cfg.rnn_size, self.action_size, self.is_discrete, cfg.init_actor_std, cfg.min_actor_stdev, cfg.hidden_layer_size).to(device)
         self.value_model = ValueModel(cfg.latent_dim, cfg.rnn_size, cfg.hidden_layer_size).to(device)
+
+        self.ensemble = Ensemble(cfg.num_predictors, cfg.rnn_size, self.action_size, cfg.hidden_layer_size, cfg.latent_dim, self.world_model.embed_dim).to(self.device)
+        self.ensemble_optim = torch.optim.Adam(self.ensemble.parameters(), lr=cfg.ensemble_lr)
 
         self.world_model_optim = torch.optim.Adam(self.world_model.parameters(), lr=cfg.world_model_lr)
         self.actor_optim = torch.optim.Adam(self.actor.parameters(), lr=cfg.action_model_lr)
@@ -81,10 +84,17 @@ class Plan2ExporeAgent:
                 action = (action + self.cfg.continuous_action_noise_stdev * torch.randn_like(action)).clamp(-1, 1)
 
 
-            self.previous_action = torch.nn.functional.one_hot(action, num_classes=self.action_dim).float() if self.is_discrete else action 
+            self.previous_action = torch.nn.functional.one_hot(action, num_classes=self.action_size).float() if self.is_discrete else action 
 
         return {"action": action.cpu().numpy()}
 
+    def get_disagreement(self, hidden, actions):
+
+        ensemble_input = torch.cat([hidden, actions], dim=-1)
+        ensemble_predictions = self.ensemble(ensemble_input) # (num_predictors, ...)
+
+        disagreement = ensemble_predictions.var(dim=0).mean(-1)
+        return disagreement
 
     def update(self, buffer):
         metric_names = ["world_model_loss", "reconstruction_loss", "reconstruction_mse", "kl", "kl_loss", "reward_loss",
@@ -152,6 +162,21 @@ class Plan2ExporeAgent:
             self.world_model_optim.step()
 
 
+
+
+            # use h_{t+1} and a_{t+1} as input to each one-step ensemble predictor
+            ensemble_input = torch.cat([latents[:, :-1], hidden_states[:, :-1], batch_actions[:, 1:]], dim=-1).detach()
+            ensemble_predictions = self.ensemble(ensemble_input) # (num_predictors, B, L, hidden_dim)
+            ensemble_targets = encoded[:, 1:].detach()
+            ensemble_loss = ((ensemble_predictions - ensemble_targets)**2).mean()
+
+            self.ensemble_optim.zero_grad()
+            ensemble_loss.backward()
+            self.ensemble_optim.step()
+
+
+
+
             # ================================
             # behvaiour updates
             # ================================
@@ -178,7 +203,11 @@ class Plan2ExporeAgent:
             imagined_actions = torch.stack(imagined_actions) # (H, B*L, action_dim)
 
             imagination_features = torch.cat([imagined_latents, imagined_hidden_states], dim=-1) # (H+1, B*L, latent_dim+hidden_dim)
-            imagined_rewards = self.world_model.reward_model(imagination_features).squeeze(-1) # (H+1, B*L)
+
+            # imagined_rewards = self.world_model.reward_model(imagination_features).squeeze(-1) # (H+1, B*L)
+            disagreement = self.get_disagreement(torch.cat([imagined_latents[:-1], imagined_hidden_states[:-1]], dim=-1), imagined_actions)
+            imagined_rewards = torch.cat([torch.zeros_like(disagreement[:1]), disagreement], dim=0)
+            
             imagined_state_values = self.value_model(imagination_features) # (H+1, B*L)
 
             imagination_discounts = torch.sigmoid(self.world_model.discount_model(imagination_features).squeeze(-1))
