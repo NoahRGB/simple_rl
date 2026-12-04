@@ -83,7 +83,7 @@ class DreamerV1Agent:
                 action = (action + self.cfg.continuous_action_noise_stdev * torch.randn_like(action)).clamp(-1, 1)
 
 
-            self.previous_action = torch.nn.functional.one_hot(action, num_classes=self.action_dim).float() if self.is_discrete else action 
+            self.previous_action = torch.nn.functional.one_hot(action, num_classes=self.action_size).float() if self.is_discrete else action 
 
         return {"action": action.cpu().numpy()}
 
