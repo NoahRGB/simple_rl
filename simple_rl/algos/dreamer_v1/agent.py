@@ -6,6 +6,7 @@
 #
 #
 
+import copy
 import torch
 import numpy as np
 
@@ -25,6 +26,9 @@ class DreamerV1Agent:
         self.world_model = WorldModel(obs_space.shape, self.action_size, cfg.latent_dim, cfg.rnn_size, cfg.hidden_layer_size).to(device)
         self.actor = Actor(cfg.latent_dim, cfg.rnn_size, self.action_size, self.is_discrete, cfg.init_actor_std, cfg.min_actor_stdev, cfg.hidden_layer_size).to(device)
         self.value_model = ValueModel(cfg.latent_dim, cfg.rnn_size, cfg.hidden_layer_size).to(device)
+
+        self.target_value_model = copy.deepcopy(self.value_model) 
+        self.target_value_model.requires_grad_(False)
 
         self.world_model_optim = torch.optim.Adam(self.world_model.parameters(), lr=cfg.world_model_lr)
         self.actor_optim = torch.optim.Adam(self.actor.parameters(), lr=cfg.action_model_lr)
@@ -48,6 +52,13 @@ class DreamerV1Agent:
             probs = dist.log_prob(samples)
             idxs = probs.argmax(0)
             return samples[idxs, torch.arange(samples.shape[1])]
+
+    def _actor_entropy(self, dist):
+        # the categorical actor has an analytic entropy, the tanh-transformed
+        # Gaussian does not, so estimate it with a single reparameterised sample
+        if self.is_discrete:
+            return dist.entropy()
+        return -dist.log_prob(dist.rsample().clamp(-1 + 1e-6, 1 - 1e-6))
 
     def policy(self, states, is_first):
         num_envs = states.shape[0]
@@ -90,7 +101,7 @@ class DreamerV1Agent:
 
     def update(self, buffer):
         metric_names = ["world_model_loss", "reconstruction_loss", "reconstruction_mse", "kl", "kl_loss", "reward_loss",
-                        "prior_std", "posterior_std", "actor_loss", "value_model_loss", "discount_loss"]
+                        "prior_std", "posterior_std", "actor_loss", "actor_entropy", "value_model_loss", "discount_loss"]
         metrics = {name: [] for name in metric_names}
 
         for update_step in range(self.cfg.gradient_updates):
@@ -181,21 +192,42 @@ class DreamerV1Agent:
 
             imagination_features = torch.cat([imagined_latents, imagined_hidden_states], dim=-1) # (H+1, B*L, latent_dim+hidden_dim)
             imagined_rewards = self.world_model.reward_model(imagination_features).squeeze(-1) # (H+1, B*L)
-            imagined_state_values = self.value_model(imagination_features) # (H+1, B*L)
+            imagined_target_state_values = self.target_value_model(imagination_features) # (H+1, B*L)
 
             imagination_discounts = torch.sigmoid(self.world_model.discount_model(imagination_features).squeeze(-1))
-            value_estimates = [imagined_state_values[-1]]
+            value_estimates = [imagined_target_state_values[-1]]
             for t in reversed(range(self.cfg.imagination_horizon)):
                 value_estimates.append(
-                    imagined_rewards[t+1] + imagination_discounts[t+1] * ((1-self.cfg.lam) * imagined_state_values[t+1] + self.cfg.lam * value_estimates[-1])
+                    imagined_rewards[t+1] + imagination_discounts[t+1] * ((1-self.cfg.lam) * imagined_target_state_values[t+1] + self.cfg.lam * value_estimates[-1])
                 )
 
-            value_estimates = torch.stack(value_estimates[::-1][:-1])
+            value_estimates = torch.stack(value_estimates[::-1][:-1]) # (H, B*L)
 
-            actor_loss = -value_estimates.mean()
+            # recompute the policy on detached features so the REINFORCE term
+            # does not carry gradients back through the dynamics
+            policy_dist = self.actor(imagination_features[:-1].detach())
+            policy_actions = imagined_actions.detach()
+            if not self.is_discrete:
+                # the tanh-transformed Gaussian's log_prob is infinite at exactly +-1
+                policy_actions = policy_actions.clamp(-1 + 1e-6, 1 - 1e-6)
+            action_log_probs = policy_dist.log_prob(policy_actions) # (H, B*L)
+            action_entropy = self._actor_entropy(policy_dist) # (H, B*L)
+
+            # Dreamer paper says:
+            # "we weigh the loss terms of the actor and critic by the cumulative predicted
+            # discount factors to softly account for the possibility of episode ends"
+            weights = torch.cumprod(
+                torch.cat([torch.ones_like(imagination_discounts[:1]), imagination_discounts[1:-1]], 0), 0
+            ).detach() # (H, B*L)
+
+            reinforce_loss = -(action_log_probs * (value_estimates - imagined_target_state_values[:-1]).detach())
+            dynamics_loss = -value_estimates
+            entropy_regularisation = -self.cfg.eta * action_entropy
+
+            actor_loss = (weights * (self.cfg.rho * reinforce_loss + (1 - self.cfg.rho) * dynamics_loss + entropy_regularisation)).mean()
 
             value_model_preds = self.value_model(imagination_features[:-1].detach()) # value model shouldd not use the graph built up from imagintion
-            value_model_loss = (0.5 * (value_model_preds - value_estimates.detach())**2).mean()
+            value_model_loss = (weights * 0.5 * (value_model_preds - value_estimates.detach())**2).mean()
 
             self.actor_optim.zero_grad()
             actor_loss.backward()
@@ -206,6 +238,9 @@ class DreamerV1Agent:
             value_model_loss.backward()
             torch.nn.utils.clip_grad_norm_(self.value_model.parameters(), self.cfg.cgn)
             self.value_model_optim.step()
+
+            if self.gradient_steps % self.cfg.target_update_interval == 0:
+                self.target_value_model.load_state_dict(self.value_model.state_dict())
 
             self.gradient_steps += 1
 
@@ -219,6 +254,7 @@ class DreamerV1Agent:
                 metrics["prior_std"].append(priors.stddev.mean().item())
                 metrics["posterior_std"].append(posteriors.stddev.mean().item())
                 metrics["actor_loss"].append(actor_loss.item())
+                metrics["actor_entropy"].append(action_entropy.mean().item())
                 metrics["value_model_loss"].append(value_model_loss.item())
                 metrics["discount_loss"].append(discount_loss.item())
 

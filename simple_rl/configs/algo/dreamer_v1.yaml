@@ -2,15 +2,15 @@ name: dreamer_v1
 num_envs: 1
 
 total_timesteps: 100_000
-train_every: 5 
+train_every: 10 
 gradient_updates: 1
 log_every: 500 # timesteps between log writes (metrics are averaged over each interval)
 
 save_checkpoints: true 
 
-replay_size: 500_000
-prioritise_ends: true
-warmup_episodes: 50
+replay_size: 100_000
+prioritise_ends: false 
+warmup_episodes: 5
 batch_size: 125 
 sequence_length: 20 
 recon_std: 1.0
@@ -25,6 +25,9 @@ cgn: 100.0
 world_model_lr: 0.0006
 value_model_lr: 0.00008
 action_model_lr: 0.00008
+rho: 1.0 # 0.0 = dynamics backprop (original DreamerV1), 1.0 = REINFORCE
+eta: 1e-3 # actor entropy regularisation scale
+target_update_interval: 100 # gradient steps between copying the value model into the target value model
 
 epsilon_start: 0.4 
 epsilon_end: 0.1
