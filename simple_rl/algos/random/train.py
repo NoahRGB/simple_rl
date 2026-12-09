@@ -22,8 +22,9 @@ def train(cfg, run):
     driver = Driver(env)
 
     driver.on_episode(driver.log_episode)
-
+    
     random_policy = lambda states, is_first: {"action": np.stack([env.action_space.sample() for _ in range(env.num_envs)])}
+
     driver.run(random_policy, steps=cfg.algo.total_timesteps)
 
     return None, env

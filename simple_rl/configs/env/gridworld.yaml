@@ -1,7 +1,7 @@
 type: gym
 id: "MyGridWorld"
 kwargs:
-  obs_mode: local_rgb # rgb | onehot | local_rgb (7x7 cells around the player, see view_size)
+  obs_mode: local # rgb | onehot | local_rgb (7x7 cells around the player, see view_size) | local (norm (row, col) + flat view_size x view_size wall patch)
   reward_mode: count # none | count (1/sqrt(lifelong visit count))
 
 wrappers:

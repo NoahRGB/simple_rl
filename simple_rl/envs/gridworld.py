@@ -140,7 +140,7 @@ class GridWorld(gym.Env):
         self.window_size = window_size # pixel size of the render_mode="human" window
         self.window = None
         self.clock = None
-        assert obs_mode in ("rgb", "onehot", "local_rgb"), f"unknown obs_mode {obs_mode}"
+        assert obs_mode in ("rgb", "onehot", "local_rgb", "local"), f"unknown obs_mode {obs_mode}"
         assert view_size % 2 == 1, "view_size must be odd so the player is centred"
         self.view_size = view_size
         assert reward_mode in ("none", "count"), f"unknown reward_mode {reward_mode}"
@@ -177,6 +177,10 @@ class GridWorld(gym.Env):
         if obs_mode in ("rgb", "local_rgb"):
             self.observation_space = spaces.Box(
                 low=0, high=255, shape=(img_size, img_size, 3), dtype=np.uint8)
+        elif obs_mode == "local":
+            # [row, col] normalised to [0, 1], then the flattened view_size x view_size wall patch (1 = wall)
+            self.observation_space = spaces.Box(
+                low=0.0, high=1.0, shape=(2 + view_size * view_size,), dtype=np.float32)
         else:
             # one entry per grid cell (row-major, index = row * width + col)
             self.observation_space = spaces.Box(
@@ -222,8 +226,8 @@ class GridWorld(gym.Env):
         return obs, reward, terminated, truncated, self._info()
 
     def render(self):
-        # what the agent sees (onehot obs isn't an image, so fall back to the full maze)
-        frame = self._render_obs(self.pos) if self.obs_mode == "onehot" else self.obs_at(self.pos)
+        # what the agent sees (onehot/local obs aren't images, so fall back to the full maze)
+        frame = self._render_obs(self.pos) if self.obs_mode in ("onehot", "local") else self.obs_at(self.pos)
         if self.render_mode == "rgb_array":
             return frame
 
@@ -255,7 +259,19 @@ class GridWorld(gym.Env):
             return self._render_obs(pos)
         if self.obs_mode == "local_rgb":
             return self._local_obs(pos)
+        if self.obs_mode == "local":
+            return self._local_vec_obs(pos)
         return self._onehot_obs(pos)
+
+    def _local_vec_obs(self, pos):
+        # [row / (H-1), col / (W-1)] then the view_size x view_size cells centred on the player,
+        # flattened row-major, 1 = wall, 0 = empty. cells outside the grid count as wall
+        r = self.view_size // 2
+        padded = np.pad(self.walls, r, constant_values=True)
+        row, col = pos
+        patch = padded[row : row + self.view_size, col : col + self.view_size]
+        norm_pos = np.array([row / (self.height - 1), col / (self.width - 1)], dtype=np.float32)
+        return np.concatenate([norm_pos, patch.flatten().astype(np.float32)])
 
     def _local_obs(self, pos):
         # view_size x view_size cells centred on the player, cells outside the grid drawn as wall
@@ -334,6 +350,17 @@ if __name__ == "__main__":
     assert (obs[3 * c, 4 * c] == ROOM_COLOURS["w"]).all() # room floor right of start
     assert (obs[0, 0] == WALL).all() # outside the grid drawn as wall
     check_env(GridWorld(obs_mode="local_rgb"))
+
+    env = GridWorld(obs_mode="local", view_size=5)
+    obs, _ = env.reset(seed=0)
+    assert obs.shape == (2 + 25,)
+    assert np.isclose(obs[0], 1 / (env.height - 1)) and np.isclose(obs[1], 1 / (env.width - 1))
+    patch = obs[2:].reshape(5, 5)
+    assert patch[2, 2] == 0.0 # player cell is empty
+    assert patch[1, 2] == 1.0 # wall above start
+    assert patch[2, 3] == 0.0 # room floor right of start
+    assert patch[0, 0] == 1.0 # outside the grid counts as wall
+    check_env(GridWorld(obs_mode="local", view_size=5))
 
     env = GridWorld(reward_mode="count")
     env.reset(seed=0)
