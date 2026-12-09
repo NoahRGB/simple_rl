@@ -1,8 +1,4 @@
-# NoahRGB 11/2026
-#
-# responsible for the timing, logging, rollout, etc.
-#
-#
+# NoahRGB 12/2026
 #
 
 from simple_rl.envs.gym import GymEnv

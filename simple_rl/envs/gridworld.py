@@ -45,45 +45,45 @@ FOUR_ROOMS_LARGE = """
 # 41x41, 4x4 rooms of 9x9 connected like a maze
 SIXTEEN_ROOMS = """
 #########################################
-#Saaaaaaaa#bbbbbbbbb#ccccccccc#ddddddddd#
-#aaaaaaaaa.bbbbbbbbb#ccccccccc#ddddddddd#
-#aaaaaaaaa#bbbbbbbbb#ccccccccc#ddddddddd#
-#aaaaaaaaa#bbbbbbbbb#ccccccccc#ddddddddd#
-#aaaaaaaaa#bbbbbbbbb.ccccccccc.ddddddddd#
-#aaaaaaaaa#bbbbbbbbb#ccccccccc#ddddddddd#
-#aaaaaaaaa#bbbbbbbbb#ccccccccc#ddddddddd#
-#aaaaaaaaa#bbbbbbbbb#ccccccccc#ddddddddd#
-#aaaaaaaaa#bbbbbbbbb#ccccccccc#ddddddddd#
-###########################.###.#########
-#eeeeeeeee#fffffffff#ggggggggg.hhhhhhhhh#
-#eeeeeeeee#fffffffff#ggggggggg#hhhhhhhhh#
-#eeeeeeeee#fffffffff#ggggggggg#hhhhhhhhh#
-#eeeeeeeee#fffffffff#ggggggggg#hhhhhhhhh#
-#eeeeeeeee#fffffffff#ggggggggg#hhhhhhhhh#
-#eeeeeeeee#fffffffff#ggggggggg#hhhhhhhhh#
-#eeeeeeeee.fffffffff#ggggggggg#hhhhhhhhh#
-#eeeeeeeee#fffffffff.ggggggggg#hhhhhhhhh#
-#eeeeeeeee#fffffffff#ggggggggg#hhhhhhhhh#
-######.####.##########################.##
-#iiiiiiiii#jjjjjjjjj#kkkkkkkkk#lllllllll#
-#iiiiiiiii#jjjjjjjjj#kkkkkkkkk.lllllllll#
-#iiiiiiiii#jjjjjjjjj#kkkkkkkkk#lllllllll#
-#iiiiiiiii#jjjjjjjjj#kkkkkkkkk#lllllllll#
-#iiiiiiiii#jjjjjjjjj#kkkkkkkkk#lllllllll#
-#iiiiiiiii#jjjjjjjjj#kkkkkkkkk#lllllllll#
-#iiiiiiiii.jjjjjjjjj#kkkkkkkkk#lllllllll#
-#iiiiiiiii#jjjjjjjjj#kkkkkkkkk#lllllllll#
-#iiiiiiiii#jjjjjjjjj#kkkkkkkkk#lllllllll#
-###.#########.#######################.###
-#mmmmmmmmm.nnnnnnnnn#ooooooooo#ppppppppp#
-#mmmmmmmmm#nnnnnnnnn#ooooooooo#ppppppppp#
-#mmmmmmmmm#nnnnnnnnn#ooooooooo.ppppppppp#
-#mmmmmmmmm#nnnnnnnnn#ooooooooo#ppppppppp#
-#mmmmmmmmm#nnnnnnnnn#ooooooooo#ppppppppp#
-#mmmmmmmmm#nnnnnnnnn#ooooooooo#ppppppppp#
-#mmmmmmmmm#nnnnnnnnn#ooooooooo#ppppppppp#
-#mmmmmmmmm#nnnnnnnnn.ooooooooo#ppppppppp#
-#mmmmmmmmm#nnnnnnnnn#ooooooooo#ppppppppp#
+#Snkieeaba#cnkoijplk#iioenkagn#iamlncbna#
+#ibehggaabhakikejmgh#pmpgkpknl#lgocjlnig#
+#eghloboif#kjefljifm#gfoedljab#gngmfdmob#
+#akfjcnhom#ldmajgpdp#bjjoeokod#mpafkbikm#
+#oghhpdhag#pjfpjpahnimghgidmbgmellloocbc#
+#lpokpnabn#bpnpfcipf#ogndhfdom#copegikhc#
+#olanlcjia#oleabmcio#oebhnjbkf#dgnpcimee#
+#ddoddcbme#mjnimmaih#ehghnnklp#kfbidjanp#
+#cngaopajn#mgnnbabfb#bekieplkp#mcangahgg#
+###########################p###a#########
+#gfhhplmae#peinkocik#fjplfbceocemekipjop#
+#lknpdjcbk#alnckgooj#iljldmimi#ebipajhai#
+#mlpijpfmd#fkjdkjojo#pbbihilfc#kgobllebf#
+#gpndhjocm#ooecjbcbd#nkkphacek#ffblahlik#
+#mdbajedlm#phipicepa#mkhnnhjmk#hoobinbgi#
+#flpfmbhag#aopbnlemp#mlfjmldgf#lggijbogc#
+#aglendcglnenapanage#pkpgiimio#dhdncloee#
+#mjjobegob#hhagkgejppbeoekfnjo#kjhablkjb#
+#nmienipef#mcfglmmhj#jmcfldepd#pncjfhjoo#
+######d####e##########################n##
+#bcldfjcpk#dfkfjpfde#iiakckodm#aikdmigac#
+#lglpkljeb#jdbjjgkpm#obcfjllocgcfclgoefe#
+#dnnejohoe#dbkacjhdi#ppbmhhgnd#jlgkblebe#
+#fkingoafd#gpccgnanm#gahlnckin#lmnlgoinb#
+#cilpbngpg#odfppbcao#fipnefnhc#pjmpjlnpi#
+#jkphnembo#fkcfbipde#mdcdjiiak#fmnbejcgf#
+#jllfjmlmiejhjehdilm#lcdfpakei#bnnhmhlef#
+#chlmndkef#fjjjbongj#ckoooaald#dkamcjkdg#
+#bpicnldfb#iiadhblml#nmghecelf#pjkimfjkn#
+###n#########e#######################g###
+#kjiagejfjkhfiedipjj#joggjipcg#dnibcohpb#
+#eiaghdcop#iohpajaio#ndkcdgokh#dmjikcoeh#
+#jcchajgdm#fjdfklkhe#pomenjemcijdbghiadb#
+#mandffifj#glpcbedll#jpophigee#ldckieena#
+#eikjjmkko#mcpcpbpbo#ijccmdahf#hhbdefgdm#
+#ehopgggfj#kkmkebgjo#lfmkjnchb#lfmonhjob#
+#hemphhlef#coiejaflp#kcklkcjgb#pknagcogk#
+#gobcgjjng#pljdlcaldbkighcekgl#pcdlefooo#
+#maekpealc#odcldiphe#dhmlbjdfm#nhdonjgmg#
 #########################################
 """
 
@@ -128,7 +128,8 @@ NUM_CELL_CLASSES = len(CELL_CLASSES)
 class GridWorld(gym.Env):
     metadata = {"render_modes": ["rgb_array", "human"], "render_fps": 10}
 
-    def __init__(self, layout=SIXTEEN_ROOMS, img_size=64, max_steps=500, render_mode="rgb_array", obs_mode="rgb", reward_mode="none", view_size=7, window_size=512):
+
+    def __init__(self, layout=SIXTEEN_ROOMS, img_size=64, max_steps=500, render_mode="rgb_array", obs_mode="rgb", reward_mode="none", view_size=5, window_size=512):
         super().__init__()
         assert render_mode in self.metadata["render_modes"], f"unknown render_mode {render_mode}"
         self.window_size = window_size # pixel size of the render_mode="human" window
@@ -344,10 +345,11 @@ if __name__ == "__main__":
     env = GridWorld(obs_mode="local_rgb")
     obs, _ = env.reset(seed=0)
     c = env.view_cell_px
+    m = env.view_size // 2 # centre cell
     assert obs.shape == (64, 64, 3)
-    assert (obs[3 * c, 3 * c] == PLAYER).all() # player in the centre cell
-    assert (obs[2 * c, 3 * c] == WALL).all() # wall above start
-    assert (obs[3 * c, 4 * c] == ROOM_COLOURS["a"]).all() # room floor right of start
+    assert (obs[m * c, m * c] == PLAYER).all() # player in the centre cell
+    assert (obs[(m - 1) * c, m * c] == WALL).all() # wall above start
+    assert (obs[m * c, (m + 1) * c] == env.cell_colours[env.start[0], env.start[1] + 1]).all() # room floor right of start
     assert (obs[0, 0] == WALL).all() # outside the grid drawn as wall
     check_env(GridWorld(obs_mode="local_rgb"))
 
@@ -360,7 +362,8 @@ if __name__ == "__main__":
     classes = patch.argmax(-1)
     assert CELL_CLASSES[classes[2, 2]] == "." # player on the start cell, which counts as floor
     assert CELL_CLASSES[classes[1, 2]] == "#" # wall above start
-    assert CELL_CLASSES[classes[2, 3]] == "a" # room floor right of start
+    assert classes[2, 3] == env.cell_classes[env.start[0], env.start[1] + 1] # room floor right of start
+    assert CELL_CLASSES[classes[2, 3]] in ROOM_COLOURS
     assert CELL_CLASSES[classes[0, 0]] == "#" # outside the grid counts as wall
     env.step(1)
     classes = env.obs_at(env.pos)[2:].reshape(5, 5, NUM_CELL_CLASSES).argmax(-1)
