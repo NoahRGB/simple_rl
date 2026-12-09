@@ -13,77 +13,77 @@ import matplotlib.pyplot as plt
 
 FOUR_ROOMS = """
 #########
-#Sww#eee#
-#www#eee#
-#www.eee#
+#Saa#bbb#
+#aaa#bbb#
+#aaa.bbb#
 ##.###.##
-#rrr#yyy#
-#rrr.yyy#
+#ccc#ddd#
+#ccc.ddd#
 #########
 """
 
 FOUR_ROOMS_LARGE = """
 #################
-#Swwwwww#eeeeeee#
-#wwwwwww#eeeeeee#
-#wwwwwww.eeeeeee#
-#wwwwwww#eeeeeee#
-#wwwwwww#eeeeeee#
-#wwwwwww#eeeeeee#
-#wwwwwww#eeeeeee#
+#Saaaaaa#bbbbbbb#
+#aaaaaaa#bbbbbbb#
+#aaaaaaa.bbbbbbb#
+#aaaaaaa#bbbbbbb#
+#aaaaaaa#bbbbbbb#
+#aaaaaaa#bbbbbbb#
+#aaaaaaa#bbbbbbb#
 #####.#####.#####
-#rrrrrrr#yyyyyyy#
-#rrrrrrr#yyyyyyy#
-#rrrrrrr#yyyyyyy#
-#rrrrrrr.yyyyyyy#
-#rrrrrrr#yyyyyyy#
-#rrrrrrr#yyyyyyy#
-#rrrrrrr#yyyyyyy#
+#ccccccc#ddddddd#
+#ccccccc#ddddddd#
+#ccccccc#ddddddd#
+#ccccccc.ddddddd#
+#ccccccc#ddddddd#
+#ccccccc#ddddddd#
+#ccccccc#ddddddd#
 #################
 """
 
 # 41x41, 4x4 rooms of 9x9 connected like a maze
 SIXTEEN_ROOMS = """
 #########################################
-#Swwwwwwww#eeeeeeeee#rrrrrrrrr#ttttttttt#
-#wwwwwwwww.eeeeeeeee#rrrrrrrrr#ttttttttt#
-#wwwwwwwww#eeeeeeeee#rrrrrrrrr#ttttttttt#
-#wwwwwwwww#eeeeeeeee#rrrrrrrrr#ttttttttt#
-#wwwwwwwww#eeeeeeeee.rrrrrrrrr.ttttttttt#
-#wwwwwwwww#eeeeeeeee#rrrrrrrrr#ttttttttt#
-#wwwwwwwww#eeeeeeeee#rrrrrrrrr#ttttttttt#
-#wwwwwwwww#eeeeeeeee#rrrrrrrrr#ttttttttt#
-#wwwwwwwww#eeeeeeeee#rrrrrrrrr#ttttttttt#
+#Saaaaaaaa#bbbbbbbbb#ccccccccc#ddddddddd#
+#aaaaaaaaa.bbbbbbbbb#ccccccccc#ddddddddd#
+#aaaaaaaaa#bbbbbbbbb#ccccccccc#ddddddddd#
+#aaaaaaaaa#bbbbbbbbb#ccccccccc#ddddddddd#
+#aaaaaaaaa#bbbbbbbbb.ccccccccc.ddddddddd#
+#aaaaaaaaa#bbbbbbbbb#ccccccccc#ddddddddd#
+#aaaaaaaaa#bbbbbbbbb#ccccccccc#ddddddddd#
+#aaaaaaaaa#bbbbbbbbb#ccccccccc#ddddddddd#
+#aaaaaaaaa#bbbbbbbbb#ccccccccc#ddddddddd#
 ###########################.###.#########
-#yyyyyyyyy#uuuuuuuuu#ooooooooo.ppppppppp#
-#yyyyyyyyy#uuuuuuuuu#ooooooooo#ppppppppp#
-#yyyyyyyyy#uuuuuuuuu#ooooooooo#ppppppppp#
-#yyyyyyyyy#uuuuuuuuu#ooooooooo#ppppppppp#
-#yyyyyyyyy#uuuuuuuuu#ooooooooo#ppppppppp#
-#yyyyyyyyy#uuuuuuuuu#ooooooooo#ppppppppp#
-#yyyyyyyyy.uuuuuuuuu#ooooooooo#ppppppppp#
-#yyyyyyyyy#uuuuuuuuu.ooooooooo#ppppppppp#
-#yyyyyyyyy#uuuuuuuuu#ooooooooo#ppppppppp#
+#eeeeeeeee#fffffffff#ggggggggg.hhhhhhhhh#
+#eeeeeeeee#fffffffff#ggggggggg#hhhhhhhhh#
+#eeeeeeeee#fffffffff#ggggggggg#hhhhhhhhh#
+#eeeeeeeee#fffffffff#ggggggggg#hhhhhhhhh#
+#eeeeeeeee#fffffffff#ggggggggg#hhhhhhhhh#
+#eeeeeeeee#fffffffff#ggggggggg#hhhhhhhhh#
+#eeeeeeeee.fffffffff#ggggggggg#hhhhhhhhh#
+#eeeeeeeee#fffffffff.ggggggggg#hhhhhhhhh#
+#eeeeeeeee#fffffffff#ggggggggg#hhhhhhhhh#
 ######.####.##########################.##
-#aaaaaaaaa#sssssssss#ddddddddd#kkkkkkkkk#
-#aaaaaaaaa#sssssssss#ddddddddd.kkkkkkkkk#
-#aaaaaaaaa#sssssssss#ddddddddd#kkkkkkkkk#
-#aaaaaaaaa#sssssssss#ddddddddd#kkkkkkkkk#
-#aaaaaaaaa#sssssssss#ddddddddd#kkkkkkkkk#
-#aaaaaaaaa#sssssssss#ddddddddd#kkkkkkkkk#
-#aaaaaaaaa.sssssssss#ddddddddd#kkkkkkkkk#
-#aaaaaaaaa#sssssssss#ddddddddd#kkkkkkkkk#
-#aaaaaaaaa#sssssssss#ddddddddd#kkkkkkkkk#
+#iiiiiiiii#jjjjjjjjj#kkkkkkkkk#lllllllll#
+#iiiiiiiii#jjjjjjjjj#kkkkkkkkk.lllllllll#
+#iiiiiiiii#jjjjjjjjj#kkkkkkkkk#lllllllll#
+#iiiiiiiii#jjjjjjjjj#kkkkkkkkk#lllllllll#
+#iiiiiiiii#jjjjjjjjj#kkkkkkkkk#lllllllll#
+#iiiiiiiii#jjjjjjjjj#kkkkkkkkk#lllllllll#
+#iiiiiiiii.jjjjjjjjj#kkkkkkkkk#lllllllll#
+#iiiiiiiii#jjjjjjjjj#kkkkkkkkk#lllllllll#
+#iiiiiiiii#jjjjjjjjj#kkkkkkkkk#lllllllll#
 ###.#########.#######################.###
-#lllllllll.zzzzzzzzz#xxxxxxxxx#nnnnnnnnn#
-#lllllllll#zzzzzzzzz#xxxxxxxxx#nnnnnnnnn#
-#lllllllll#zzzzzzzzz#xxxxxxxxx.nnnnnnnnn#
-#lllllllll#zzzzzzzzz#xxxxxxxxx#nnnnnnnnn#
-#lllllllll#zzzzzzzzz#xxxxxxxxx#nnnnnnnnn#
-#lllllllll#zzzzzzzzz#xxxxxxxxx#nnnnnnnnn#
-#lllllllll#zzzzzzzzz#xxxxxxxxx#nnnnnnnnn#
-#lllllllll#zzzzzzzzz.xxxxxxxxx#nnnnnnnnn#
-#lllllllll#zzzzzzzzz#xxxxxxxxx#nnnnnnnnn#
+#mmmmmmmmm.nnnnnnnnn#ooooooooo#ppppppppp#
+#mmmmmmmmm#nnnnnnnnn#ooooooooo#ppppppppp#
+#mmmmmmmmm#nnnnnnnnn#ooooooooo.ppppppppp#
+#mmmmmmmmm#nnnnnnnnn#ooooooooo#ppppppppp#
+#mmmmmmmmm#nnnnnnnnn#ooooooooo#ppppppppp#
+#mmmmmmmmm#nnnnnnnnn#ooooooooo#ppppppppp#
+#mmmmmmmmm#nnnnnnnnn#ooooooooo#ppppppppp#
+#mmmmmmmmm#nnnnnnnnn.ooooooooo#ppppppppp#
+#mmmmmmmmm#nnnnnnnnn#ooooooooo#ppppppppp#
 #########################################
 """
 
@@ -99,36 +99,30 @@ MOVES = np.array([[-1, 0], [0, 1], [1, 0], [0, -1]])
 # colours
 WALL = np.array([40, 40, 40], dtype=np.uint8)
 FLOOR = np.array([220, 220, 220], dtype=np.uint8)
-PLAYER = np.array([200, 30, 30], dtype=np.uint8)
+PLAYER = np.array([255, 255, 255], dtype=np.uint8)
 
 ROOM_COLOURS = {k: np.array(v, dtype=np.uint8) for k, v in {
-    "q": (240, 130, 130),
-    "w": (100, 140, 235),
-    "e": (110, 200, 110),
-    "r": (235, 215, 90),
-    "t": (240, 165, 70),
-    "y": (165, 115, 225),
-    "u": (90, 210, 220),
-    "i": (245, 160, 210),
-    "o": (160, 110, 70),
-    "p": (150, 160, 60),
-    "a": (50, 150, 140),
-    "s": (50, 70, 150),
-    "d": (185, 235, 90),
-    "f": (210, 70, 190),
-    "g": (120, 40, 70),
-    "h": (160, 210, 250),
-    "j": (250, 205, 165),
-    "k": (205, 185, 245),
-    "l": (170, 240, 205),
-    "z": (210, 170, 40),
-    "x": (40, 110, 60),
-    "c": (250, 120, 90),
-    "v": (110, 50, 170),
-    "b": (225, 210, 170),
-    "n": (110, 130, 150),
-    "m": (140, 80, 120),
+    "a": (255, 0, 0), # red
+    "b": (0, 255, 0), # green
+    "c": (0, 0, 255), # blue
+    "d": (255, 255, 0), # yellow
+    "e": (0, 255, 255), # cyan
+    "f": (255, 0, 255), # magenta
+    "g": (255, 128, 0), # orange
+    "h": (128, 0, 255), # purple
+    "i": (255, 128, 192), # pink
+    "j": (128, 64, 0), # brown
+    "k": (0, 128, 0), # dark green
+    "l": (0, 0, 128), # navy
+    "m": (0, 128, 128), # teal
+    "n": (128, 128, 0), # olive
+    "o": (128, 0, 0), # maroon
+    "p": (128, 192, 255), # sky blue
 }.items()}
+
+# cell classes for the onehot patch in obs_mode="local": wall, floor (doors / start), then one per room
+CELL_CLASSES = ["#", "."] + list(ROOM_COLOURS)
+NUM_CELL_CLASSES = len(CELL_CLASSES)
 
 
 class GridWorld(gym.Env):
@@ -154,7 +148,7 @@ class GridWorld(gym.Env):
         lines = layout.strip("\n").split("\n")
         grid = np.array([list(line) for line in lines])
         unknown = set(grid.flat) - set("#.S") - set(ROOM_COLOURS)
-        assert not unknown, f"unknown layout chars {sorted(unknown)}, use '#', '.', 'S' or a-z"
+        assert not unknown, f"unknown layout chars {sorted(unknown)}, use '#', '.', 'S' or a-p"
         self.walls = grid == "#"
         self.height, self.width = self.walls.shape
 
@@ -164,6 +158,11 @@ class GridWorld(gym.Env):
         self.cell_colours[self.walls] = WALL
         for ch, colour in ROOM_COLOURS.items():
             self.cell_colours[grid == ch] = colour
+
+        # per-cell class index into CELL_CLASSES, (H, W). start counts as floor
+        self.cell_classes = np.ones((self.height, self.width), dtype=np.int64) # floor
+        for i, ch in enumerate(CELL_CLASSES):
+            self.cell_classes[grid == ch] = i
         self.cell_px = self.img_size // max(self.height, self.width)
         assert self.cell_px >= 1, f"{self.height}x{self.width} layout is too big for img_size {self.img_size}"
 
@@ -178,9 +177,9 @@ class GridWorld(gym.Env):
             self.observation_space = spaces.Box(
                 low=0, high=255, shape=(img_size, img_size, 3), dtype=np.uint8)
         elif obs_mode == "local":
-            # [row, col] normalised to [0, 1], then the flattened view_size x view_size wall patch (1 = wall)
+            # [row, col] normalised to [0, 1], then a flattened onehot cell class per cell of the view_size x view_size patch
             self.observation_space = spaces.Box(
-                low=0.0, high=1.0, shape=(2 + view_size * view_size,), dtype=np.float32)
+                low=0.0, high=1.0, shape=(2 + view_size * view_size * NUM_CELL_CLASSES,), dtype=np.float32)
         else:
             # one entry per grid cell (row-major, index = row * width + col)
             self.observation_space = spaces.Box(
@@ -265,13 +264,14 @@ class GridWorld(gym.Env):
 
     def _local_vec_obs(self, pos):
         # [row / (H-1), col / (W-1)] then the view_size x view_size cells centred on the player,
-        # flattened row-major, 1 = wall, 0 = empty. cells outside the grid count as wall
+        # each a onehot over CELL_CLASSES, flattened row-major (cell by cell). cells outside the grid count as wall
         r = self.view_size // 2
-        padded = np.pad(self.walls, r, constant_values=True)
+        padded = np.pad(self.cell_classes, r, constant_values=CELL_CLASSES.index("#"))
         row, col = pos
         patch = padded[row : row + self.view_size, col : col + self.view_size]
+        patch_onehot = np.eye(NUM_CELL_CLASSES, dtype=np.float32)[patch] # (V, V, C)
         norm_pos = np.array([row / (self.height - 1), col / (self.width - 1)], dtype=np.float32)
-        return np.concatenate([norm_pos, patch.flatten().astype(np.float32)])
+        return np.concatenate([norm_pos, patch_onehot.flatten()])
 
     def _local_obs(self, pos):
         # view_size x view_size cells centred on the player, cells outside the grid drawn as wall
@@ -347,19 +347,24 @@ if __name__ == "__main__":
     assert obs.shape == (64, 64, 3)
     assert (obs[3 * c, 3 * c] == PLAYER).all() # player in the centre cell
     assert (obs[2 * c, 3 * c] == WALL).all() # wall above start
-    assert (obs[3 * c, 4 * c] == ROOM_COLOURS["w"]).all() # room floor right of start
+    assert (obs[3 * c, 4 * c] == ROOM_COLOURS["a"]).all() # room floor right of start
     assert (obs[0, 0] == WALL).all() # outside the grid drawn as wall
     check_env(GridWorld(obs_mode="local_rgb"))
 
     env = GridWorld(obs_mode="local", view_size=5)
     obs, _ = env.reset(seed=0)
-    assert obs.shape == (2 + 25,)
+    assert obs.shape == (2 + 25 * NUM_CELL_CLASSES,)
     assert np.isclose(obs[0], 1 / (env.height - 1)) and np.isclose(obs[1], 1 / (env.width - 1))
-    patch = obs[2:].reshape(5, 5)
-    assert patch[2, 2] == 0.0 # player cell is empty
-    assert patch[1, 2] == 1.0 # wall above start
-    assert patch[2, 3] == 0.0 # room floor right of start
-    assert patch[0, 0] == 1.0 # outside the grid counts as wall
+    patch = obs[2:].reshape(5, 5, NUM_CELL_CLASSES)
+    assert (patch.sum(-1) == 1.0).all() # exactly one class per cell
+    classes = patch.argmax(-1)
+    assert CELL_CLASSES[classes[2, 2]] == "." # player on the start cell, which counts as floor
+    assert CELL_CLASSES[classes[1, 2]] == "#" # wall above start
+    assert CELL_CLASSES[classes[2, 3]] == "a" # room floor right of start
+    assert CELL_CLASSES[classes[0, 0]] == "#" # outside the grid counts as wall
+    env.step(1)
+    classes = env.obs_at(env.pos)[2:].reshape(5, 5, NUM_CELL_CLASSES).argmax(-1)
+    assert CELL_CLASSES[classes[2, 1]] == "." # start cell now left of the player
     check_env(GridWorld(obs_mode="local", view_size=5))
 
     env = GridWorld(reward_mode="count")

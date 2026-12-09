@@ -5,9 +5,6 @@
 #
 #
 
-
-
-
 from simple_rl.envs.gym import GymEnv
 from simple_rl.core.logger import logger as log
 from simple_rl.core.timer import timer
