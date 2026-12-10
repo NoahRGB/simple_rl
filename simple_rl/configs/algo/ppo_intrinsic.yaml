@@ -1,21 +1,28 @@
 name: ppo_intrinsic
 
-num_envs: 1
-lr: 0.001
+num_envs: 8
+lr: 3e-4 
 timesteps: 1_000_000
 rollout_len: 128 
-epochs: 3 
-minibatch_size: 128 
+epochs: 4 
+minibatch_size: 256 
 gamma: 0.99
 lam: 0.95
-epsilon: 0.1
+epsilon: 0.2
 entropy_weight: 0.01
 value_weight: 0.5 
 cgn: 0.5
 
 # intrinsic params
-intrinsic_type: "icm" # none | icm | rnd | dora | ngu
+intrinsic_type: "none" # none | icm | rnd | dora | ngu
 intrinsic_lr: 0.001
+extrinsic_coef: 1.0
+intrinsic_coef: 0.0
+
+icm_beta: 0.2
+
+dora_beta: 0.05
+dora_gamma: 0.99
 
 save_checkpoints: false # save checkpoint.pt every save_every timesteps and at the end of training
 
@@ -37,7 +44,19 @@ architecture:
     - {type: linear, out: 64, act: tanh}
 
 
+  dora_evalue_enc:
+    - {type: linear, out: 64, act: tanh}
+    - {type: linear, out: 64, act: tanh}
 
+
+  rnd_target_enc:
+    - {type: linear, out: 256, act: relu}
+    - {type: linear, out: 256, act: relu}
+
+  rnd_predictor_enc:
+    - {type: linear, out: 256, act: relu}
+    - {type: linear, out: 256, act: relu}
+    - {type: linear, out: 256, act: relu}
 
 
   icm_enc:

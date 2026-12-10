@@ -87,11 +87,26 @@ SIXTEEN_ROOMS = """
 #########################################
 """
 
+
+def add_noisy_tv(layout, cells):
+    # returns layout with each (row, col) in cells replaced by "!", a "noisy tv" cell
+    # whose colour is re-randomised every timestep
+    lines = [list(line) for line in layout.strip("\n").split("\n")]
+    for row, col in cells:
+        assert lines[row][col] not in "#S", f"noisy tv cell {(row, col)} must be on a floor cell"
+        lines[row][col] = "!"
+    return "\n" + "\n".join("".join(line) for line in lines) + "\n"
+
+
+# SIXTEEN_ROOMS with a 3x3 noisy tv in the middle of the second room along the top
+SIXTEEN_ROOMS_TV = add_noisy_tv(SIXTEEN_ROOMS, [(r, c) for r in range(4, 7) for c in range(14, 17)])
+
 # layouts can be chosen by name in the env config, e.g. kwargs: {layout: sixteen_rooms}
 LAYOUTS = {
     "four_rooms": FOUR_ROOMS,
     "four_rooms_large": FOUR_ROOMS_LARGE,
     "sixteen_rooms": SIXTEEN_ROOMS,
+    "sixteen_rooms_tv": SIXTEEN_ROOMS_TV,
 }
 
 MOVES = np.array([[-1, 0], [0, 1], [1, 0], [0, -1]])
@@ -126,7 +141,7 @@ NUM_CELL_CLASSES = len(CELL_CLASSES)
 
 
 class GridWorld(gym.Env):
-    metadata = {"render_modes": ["rgb_array", "human"], "render_fps": 10}
+    metadata = {"render_modes": ["rgb_array", "human", None], "render_fps": 10}
 
 
     def __init__(self, layout=SIXTEEN_ROOMS, img_size=64, max_steps=500, render_mode="rgb_array", obs_mode="rgb", reward_mode="none", view_size=5, window_size=512):
@@ -148,10 +163,14 @@ class GridWorld(gym.Env):
         layout = LAYOUTS.get(layout, layout) # a layout name or a raw layout string
         lines = layout.strip("\n").split("\n")
         grid = np.array([list(line) for line in lines])
-        unknown = set(grid.flat) - set("#.S") - set(ROOM_COLOURS)
-        assert not unknown, f"unknown layout chars {sorted(unknown)}, use '#', '.', 'S' or a-p"
+        unknown = set(grid.flat) - set("#.S!") - set(ROOM_COLOURS)
+        assert not unknown, f"unknown layout chars {sorted(unknown)}, use '#', '.', 'S', '!' or a-p"
         self.walls = grid == "#"
         self.height, self.width = self.walls.shape
+
+        # "!" cells are a noisy tv: floor cells whose room colour is re-randomised every reset/step
+        self.tv_cells = grid == "!"
+        self.num_tv_cells = int(self.tv_cells.sum())
 
         # per-cell colour, (H, W, 3)
         self.cell_colours = np.empty((self.height, self.width, 3), dtype=np.uint8)
@@ -193,10 +212,19 @@ class GridWorld(gym.Env):
         # lifelong visit counts (never reset between episodes), used by reward_mode="count"
         self.visit_counts = np.zeros((self.height, self.width))
 
+    def _randomise_tv(self):
+        # give every noisy tv cell an independent random room colour (and the matching cell class)
+        if self.num_tv_cells == 0:
+            return
+        rooms = self.np_random.integers(0, len(ROOM_COLOURS), size=self.num_tv_cells)
+        self.cell_colours[self.tv_cells] = np.stack(list(ROOM_COLOURS.values()))[rooms]
+        self.cell_classes[self.tv_cells] = CELL_CLASSES.index("a") + rooms
+
     def reset(self, *, seed=None, options=None):
         super().reset(seed=seed)
         self.pos = self.start
         self.t = 0
+        self._randomise_tv()
         obs = self.obs_at(self.pos)
         if self.render_mode == "human":
             self.render()
@@ -212,6 +240,7 @@ class GridWorld(gym.Env):
 
         self.t += 1
 
+        self._randomise_tv()
         obs = self.obs_at(self.pos)
 
         if self.reward_mode == "count":
@@ -379,3 +408,35 @@ if __name__ == "__main__":
     _, r, *_ = env.step(1) # new cell
     assert r == 1.0
     check_env(GridWorld(reward_mode="count"))
+
+    # noisy tv: "!" right of the start, seen in the local patch while the agent stands still bumping a wall
+    tv_layout = """
+#####
+#S!a#
+#####
+"""
+    env = GridWorld(layout=tv_layout, obs_mode="local", view_size=3)
+    assert not env.walls[1, 2] and env.num_tv_cells == 1 # the tv is walkable floor
+    obs, _ = env.reset(seed=0)
+    seen = set()
+    for _ in range(200):
+        obs, *_ = env.step(0) # bump the wall above, so only the tv can change the obs
+        tv_class = obs[2:].reshape(3, 3, NUM_CELL_CLASSES).argmax(-1)[1, 2]
+        assert CELL_CLASSES[tv_class] in ROOM_COLOURS # always a room colour
+        assert env.cell_classes[1, 2] == tv_class
+        assert (env.cell_colours[1, 2] == ROOM_COLOURS[CELL_CLASSES[tv_class]]).all() # colour and class agree
+        seen.add(int(tv_class))
+    assert len(seen) == len(ROOM_COLOURS) # every room colour shows up
+    assert env.cell_classes[1, 3] == CELL_CLASSES.index("a") # normal cells never change
+
+    # same seed -> same tv sequence
+    def tv_sequence(seed):
+        e = GridWorld(layout=tv_layout, obs_mode="local", view_size=3)
+        e.reset(seed=seed)
+        return [int(e.step(0)[0][2:].reshape(3, 3, NUM_CELL_CLASSES).argmax(-1)[1, 2]) for _ in range(20)]
+    assert tv_sequence(1) == tv_sequence(1) and tv_sequence(1) != tv_sequence(2)
+
+    env = GridWorld(layout="sixteen_rooms_tv", obs_mode="local")
+    assert env.num_tv_cells == 9 and env.tv_cells[4:7, 14:17].all()
+    assert (env.walls == GridWorld(layout="sixteen_rooms").walls).all() # same maze, tv cells are floor
+    check_env(GridWorld(layout="sixteen_rooms_tv", obs_mode="local"))

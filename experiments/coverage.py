@@ -6,6 +6,7 @@
 #   python experiments/coverage.py run --algos density disagreement --seeds 0 1 2 --title four_rooms \
 #       env.kwargs.layout=four_rooms algo.total_timesteps=5000
 #   python experiments/coverage.py compare results/logs/<run_a> results/logs/<run_b> ... --out results/experiments/mine
+#   python experiments/coverage.py average newgrid_ppo_rnd_500k_5seeds newgrid_noise_ppo_rnd_500k_5seeds --labels rnd "rnd (tv)"
 #
 # anything containing "=" is passed through as a hydra override to every run
 #
@@ -235,6 +236,95 @@ def compare(run_dirs, out_dir):
 
 
 
+def find_experiment(name):
+    # an experiment dir from a path, its full name, or its name without the timestamp
+    # (e.g. newgrid_noise_ppo_rnd_500k_5seeds), searched for anywhere under results/experiments
+
+    if Path(name).is_dir():
+        return Path(name)
+
+    matches = sorted(d.parent for d in EXPERIMENT_DIR.rglob("runs.txt")
+                     if d.parent.name == name or d.parent.name.startswith(f"{name}_2"))
+    assert matches, f"no experiment matching {name!r} under {EXPERIMENT_DIR}"
+    assert len(matches) == 1, f"{name!r} matches several experiments, give the full name:\n" + "\n".join(map(str, matches))
+    return matches[0]
+
+
+def strip_timestamp(name):
+    # newgrid_rnd_500k_5seeds_20261210_103443 -> newgrid_rnd_500k_5seeds
+    parts = name.split("_")
+    if len(parts) > 2 and parts[-1].isdigit() and parts[-2].isdigit():
+        return "_".join(parts[:-2])
+    return name
+
+
+def plot_average_visits(experiments, cols):
+    # one heatmap per experiment: visit counts averaged over its seeds, cells no seed reached left grey
+
+    cols = min(cols, len(experiments))
+    rows = -(-len(experiments) // cols)
+    vmax = max(np.log1p(e["mean_visits"]).max() for e in experiments)
+
+    cmap = VISITS_CMAP.copy()
+    cmap.set_bad(UNVISITED)
+
+    fig, axes = plt.subplots(rows, cols, figsize=(2.8 * cols + 1, 3.0 * rows), squeeze=False)
+    for ax in axes.flat:
+        ax.set_xticks([]); ax.set_yticks([])
+        ax.axis("off")
+
+    for ax, e in zip(axes.flat, experiments):
+        ax.axis("on")
+        walls = e["walls"]
+        heat = np.ma.masked_where((e["mean_visits"] == 0) | walls, np.log1p(e["mean_visits"]))
+        im = ax.imshow(heat, cmap=cmap, vmin=0, vmax=vmax)
+        ax.imshow(np.ma.masked_where(~walls, walls), cmap=matplotlib.colors.ListedColormap([WALL]))
+        cov = np.array(e["coverage"])
+        ax.set_title(f"{e['label']}\n{cov.mean():.0%} ± {cov.std():.0%}  ({len(cov)} seeds)", fontsize=9)
+
+    fig.colorbar(im, ax=axes, label="log(1 + mean visits)", shrink=0.8)
+    fig.suptitle("visit counts averaged over seeds", fontsize=10)
+    return fig
+
+
+def average(names, labels, out_dir, cols):
+    out_dir = Path(out_dir)
+    labels = labels or []
+    assert len(labels) in (0, len(names)), "give one --labels entry per experiment"
+
+    experiments, summary = [], {}
+    print(f"\n{'experiment':<36}{'seeds':>6}{'coverage':>18}{'visit entropy':>18}")
+    for i, name in enumerate(names):
+        exp_dir = find_experiment(name)
+        run_dirs = (exp_dir / "runs.txt").read_text().split()
+        runs = [load_run(d) for d in run_dirs]
+
+        walls = runs[0]["walls"]
+        assert all((r["walls"] == walls).all() for r in runs), f"{exp_dir.name} mixes runs from different layouts"
+
+        mean_visits = np.mean([r["visits"] for r in runs], axis=0)
+        label = labels[i] if labels else strip_timestamp(exp_dir.name)
+        cov = np.array([r["coverage"] for r in runs])
+        ent = np.array([r["visit_entropy"] for r in runs])
+
+        experiments.append({"label": label, "mean_visits": mean_visits, "walls": walls, "coverage": cov.tolist()})
+        summary[label] = {
+            "experiment": str(exp_dir),
+            "seeds": [r["seed"] for r in runs],
+            "coverage_mean": float(cov.mean()), "coverage_std": float(cov.std()),
+            "visit_entropy_mean": float(ent.mean()), "visit_entropy_std": float(ent.std()),
+            # stats of the seed-averaged visit map itself
+            "averaged_map": coverage_stats(mean_visits, walls),
+        }
+        print(f"{label:<36}{len(runs):>6}{f'{cov.mean():.1%} ± {cov.std():.1%}':>18}{f'{ent.mean():.3f} ± {ent.std():.3f}':>18}")
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "summary.json").write_text(json.dumps(summary, indent=2))
+    plot_average_visits(experiments, cols).savefig(out_dir / "visits_avg.png", dpi=150, bbox_inches="tight")
+    plt.close("all")
+    print(f"\nwrote summary.json, visits_avg.png to {out_dir}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -249,12 +339,20 @@ def main():
     p_cmp.add_argument("run_dirs", nargs="+")
     p_cmp.add_argument("--out", default=None, help="output dir (default results/experiments/compare_<timestamp>)")
 
+    p_avg = sub.add_parser("average", help="one seed-averaged heatmap per experiment, side by side")
+    p_avg.add_argument("experiments", nargs="+", help="experiment dirs or names (timestamp optional)")
+    p_avg.add_argument("--labels", nargs="+", default=None, help="a plot title per experiment (default: its name)")
+    p_avg.add_argument("--cols", type=int, default=4, help="heatmaps per row")
+    p_avg.add_argument("--out", default=None, help="output dir (default results/experiments/average_<timestamp>)")
+
     args = parser.parse_args()
 
     if args.cmd == "run":
         args.overrides += [a for a in args.algos if "=" in a]
         args.algos = [a for a in args.algos if "=" not in a]
         run(args)
+    elif args.cmd == "average":
+        average(args.experiments, args.labels, args.out or EXPERIMENT_DIR / f"average_{timestamp()}", args.cols)
     else:
         compare(args.run_dirs, args.out or EXPERIMENT_DIR / f"compare_{timestamp()}")
 
