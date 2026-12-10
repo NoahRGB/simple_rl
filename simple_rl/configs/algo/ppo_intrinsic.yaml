@@ -13,6 +13,10 @@ entropy_weight: 0.01
 value_weight: 0.5 
 cgn: 0.5
 
+# intrinsic params
+intrinsic_type: "icm" # none | icm | rnd | dora | ngu
+intrinsic_lr: 0.001
+
 save_checkpoints: false # save checkpoint.pt every save_every timesteps and at the end of training
 
 architecture:
@@ -31,3 +35,17 @@ architecture:
   value_enc:
     - {type: linear, out: 64, act: tanh}
     - {type: linear, out: 64, act: tanh}
+
+
+
+
+
+  icm_enc:
+    - {type: linear, out: 256, act: relu}
+    - {type: linear, out: 256, act: relu}
+
+  icm_inv_enc:
+    - {type: linear, out: 256, act: relu}
+
+  icm_forward_enc:
+    - {type: linear, out: 256, act: relu}
